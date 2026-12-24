@@ -7,7 +7,7 @@ async function read() {
   try {
     const r = await get(PATH, { access: 'private', useCache: false })
     if (!r || !r.stream) return { db: {}, etag: undefined }
-    return { db: JSON.parse(await new Response(r.stream).text()), etag: r.blob?.etag }
+    return { db: JSON.parse(await new Response(r.stream).text()), etag: r.blob?.etag?.replace(/^W\//, '') }
   } catch { return { db: {}, etag: undefined } }
 }
 const write = (db, etag) => put(PATH, JSON.stringify(db), {
