@@ -6,7 +6,7 @@
 ## التشغيل
 ```
 pnpm install
-pnpm dev        # http://localhost:5173
+pnpm dev        # المتجر 5173 + الإدارة 5174 + الخادم 5180
 pnpm build      # يطلع dist/
 ```
 
@@ -25,11 +25,11 @@ pnpm build      # يطلع dist/
 ## إضافة منتج جديد
 1. حط صورة JPG في `raw/` (الاسم = رقم الصورة مثلاً `c123.jpg`).
 2. `pip install rembg onnxruntime pillow scipy` ثم `python scripts/cutout.py` يحذف الخلفية ويحفظ PNG شفاف في `public/products/`.
-3. أضف القطعة في `src/data/products.ts` (الاسم، السعر بالدينار، المقاسات، لون الخلفية `bg`).
+3. أضف القطعة في `packages/core/src/data/products.ts` (الاسم، السعر بالدينار، المقاسات، لون الخلفية `bg`).
 
 ## الصور
 كل الصور من [Pexels](https://www.pexels.com) (ترخيص مجاني)، وتم حذف خلفياتها. رقم كل صورة محفوظ في `pexelsId`
-داخل `src/data/products.ts`، ورابطها `https://www.pexels.com/photo/<id>/`. لو عندك أكثر من لقطة جاهزة غيّرها بنفس الطريقة.
+داخل `packages/core/src/data/products.ts`، ورابطها `https://www.pexels.com/photo/<id>/`. لو عندك أكثر من لقطة جاهزة غيّرها بنفس الطريقة.
 
 ## البنية: موقعان منفصلان + خادم بيانات
 
