@@ -42,6 +42,7 @@ export default function Footer() {
         <span>© 2026 RAFF. جميع الحقوق محفوظة.</span>
         <span>موقع تجريبي: لا يوجد دفع حقيقي، والطلبات لا تُرسل لأي جهة. الصور من <a href="https://www.pexels.com" target="_blank" rel="noreferrer">Pexels</a>.</span>
       </div>
+      <p className="site-credit" dir="ltr">© 2026 <strong>ALAA ALJANABY</strong> &nbsp;|&nbsp; Designed &amp; Built by Alaa &nbsp;|&nbsp; Baghdad, Iraq</p>
     </footer>
   )
 }
