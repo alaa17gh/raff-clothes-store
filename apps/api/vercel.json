@@ -1,0 +1,4 @@
+{
+  "rewrites": [{ "source": "/api/:path*", "destination": "/api/index?p=:path*" }],
+  "regions": ["fra1"]
+}

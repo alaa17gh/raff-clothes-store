@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { iqd } from '@raff/core/format'
 import { adjustStock } from '@raff/core/products'
-import { getOrder, putOrder, STEPS, trackStep, type Order } from '@raff/core/orders'
+import { getOrder, putOrder, syncOrder, STEPS, trackStep, type Order } from '@raff/core/orders'
 import { useEffect } from 'react'
 
 export const STATUS_LABEL: Record<Order['status'], string> = {
@@ -36,6 +36,7 @@ export default function OrderPage() {
   const { no = '' } = useParams()
   const [sp] = useSearchParams()
   const [order, setOrder] = useState(() => getOrder(no))
+  useEffect(() => { syncOrder(no).then((o) => { if (o) setOrder(o) }) }, [no])
   if (!order) return <div className="page empty"><h1>الطلب غير موجود</h1><p>الطلبات تُحفظ على هذا الجهاز فقط.</p><Link className="btn btn-dark" to="/track">تتبّع طلب</Link></div>
   const isNew = sp.get('new') === '1'
   const canCancel = order.status !== 'cancelled' && trackStep(order) < 2

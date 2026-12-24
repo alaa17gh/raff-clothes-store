@@ -1,1 +1,1 @@
-{ "name": "@raff/api", "private": true, "type": "module", "scripts": { "dev": "node server.mjs", "start": "node server.mjs" } }
+{"name":"@raff/api","private":true,"type":"module","scripts":{"dev":"node server.mjs","start":"node server.mjs"},"dependencies":{"@vercel/blob":"^3.0.1"}}

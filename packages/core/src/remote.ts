@@ -16,13 +16,14 @@ export const onRemoteChange = (f: () => void) => { subs.push(f) }
 const emit = () => subs.forEach((f) => f())
 
 const adminPass = () => { try { return sessionStorage.getItem('raff-admin-pass') || '' } catch { return '' } }
+export const isAdmin = () => adminPass() !== ''
 export const setAdminPass = (p: string) => sessionStorage.setItem('raff-admin-pass', p)
 export const clearAdminPass = () => sessionStorage.removeItem('raff-admin-pass')
 
 async function fetchState(): Promise<boolean> {
   try {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 2500)
-    const r = await fetch(API + '/state', { signal: ctl.signal, cache: 'no-store' }); clearTimeout(t)
+    const r = await fetch(API + '/state', { signal: ctl.signal, cache: 'no-store', headers: { 'x-admin-pass': adminPass() } }); clearTimeout(t)
     if (!r.ok) return false
     const s: Record<string, string> = await r.json()
     SHARED.forEach((k) => { if (s[k] !== undefined) mem[k] = s[k]; else delete mem[k] })
@@ -84,4 +85,13 @@ export function appendShared(k: 'raff-messages' | 'raff-newsletter', item: unkno
   let list: unknown[] = []
   try { list = JSON.parse(sget(k) || '[]') } catch { /* */ }
   sappend(k, item, JSON.stringify([...list, item]))
+}
+
+/** يجلب طلباً واحداً من الخادم (لتحديث حالته عند الزبون بعد تعديل المدير). */
+export async function fetchOrder<T>(no: string): Promise<T | null> {
+  if (mode !== 'api') return null
+  try {
+    const r = await fetch(`${API}/order/${encodeURIComponent(no)}`, { cache: 'no-store' })
+    return r.ok ? ((await r.json()) as T) : null
+  } catch { return null }
 }

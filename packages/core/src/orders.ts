@@ -15,10 +15,11 @@ export type Order = {
   payment?: { brand?: string; last4?: string; phone?: string; ref: string; at: number }
 }
 
-import { sappend, sget, sput } from './remote'
+import { fetchOrder, isAdmin, sappend, sget, sput } from './remote'
 const KEY = 'raff-orders-v1' as const
 export const loadOrders = (): Order[] => {
-  try { return JSON.parse(sget(KEY) || '[]') } catch { return [] }
+  // المدير: كل الطلبات من الخادم. الزبون: طلبات هذا الجهاز فقط (نسخة محلية).
+  try { return JSON.parse((isAdmin() ? sget(KEY) : localStorage.getItem(KEY)) || '[]') } catch { return [] }
 }
 /** استبدال القائمة كاملة (للمدير: حذف التجريبية) */
 export const replaceOrders = (o: Order[]) => sput(KEY, JSON.stringify(o))
@@ -26,6 +27,7 @@ export const getOrder = (no: string) => loadOrders().find((o) => o.no.toUpperCas
 export function putOrder(o: Order) {
   const all = loadOrders().filter((x) => x.no !== o.no)
   const next = JSON.stringify([o, ...all])
+  if (!isAdmin()) { try { localStorage.setItem(KEY, next) } catch { /* ممتلئ */ } }
   sappend(KEY, o, next)
 }
 export const newOrderNo = () => 'RF-' + Math.random().toString(36).slice(2, 8).toUpperCase()
@@ -38,4 +40,15 @@ export function trackStep(o: Order, now = Date.now()) {
   if (o.fulfil !== undefined) return o.fulfil
   const mins = (now - (o.payment?.at ?? o.createdAt)) / 60000
   return mins < 1 ? 0 : mins < 3 ? 1 : mins < 6 ? 2 : 3
+}
+
+/** يحدّث طلباً من الخادم (مثلاً بعد أن غيّر المدير حالته) ويحفظه بنسخة هذا الجهاز. */
+export async function syncOrder(no: string): Promise<Order | undefined> {
+  const o = await fetchOrder<Order>(no.trim())
+  if (!o) return getOrder(no)
+  if (!isAdmin()) {
+    const all = loadOrders().filter((x) => x.no !== o.no)
+    try { localStorage.setItem(KEY, JSON.stringify([o, ...all])) } catch { /* ممتلئ */ }
+  }
+  return o
 }

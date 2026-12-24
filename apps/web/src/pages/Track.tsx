@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { getOrder, type Order } from '@raff/core/orders'
+import { getOrder, syncOrder, type Order } from '@raff/core/orders'
 import { OrderCard, STATUS_LABEL } from './OrderPage'
 import { iqd } from '@raff/core/format'
 
 export default function Track() {
   const [no, setNo] = useState('')
   const [res, setRes] = useState<Order | null | undefined>(undefined)
-  const go = (e: FormEvent) => { e.preventDefault(); setRes(getOrder(no) ?? null) }
+  const go = async (e: FormEvent) => { e.preventDefault(); const l = getOrder(no); if (l) setRes(l); setRes((await syncOrder(no)) ?? null) }
   return (
     <div className="page narrow">
       <div className="page-head"><h1>تتبّع طلبك</h1><p>اكتب رقم الطلب اللي وصلك بعد التأكيد.</p></div>

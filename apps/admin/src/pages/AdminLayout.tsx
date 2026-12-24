@@ -40,7 +40,7 @@ export default function AdminLayout() {
             {msg && <small>{msg}</small>}
           </label>
           <button className="btn btn-green">دخول</button>
-          <p className="note">موقع تجريبي — كلمة المرور: <b dir="ltr">raff2027</b></p>
+          {import.meta.env.DEV && <p className="note">محلياً — كلمة المرور: <b dir="ltr">raff2027</b></p>}
           <a href={STORE_URL} className="link-center">← العودة للمتجر</a>
         </form>
       </div>
